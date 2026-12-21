@@ -149,10 +149,14 @@ nach `/client/game/mode` als neue Backend-Adresse zurück.
   `BACKEND_PORT=443`. Sonst schickt der Server den Client auf `https://spt.example.com:<allocation-port>`,
   was hinter Cloudflare nicht erreichbar ist (der Client bleibt dann im Hauptmenü hängen).
 
-**Fika:** Das Fika-Server-Mod überschreibt beim Start die HTTP-Konfiguration aus seiner eigenen
-Datei `user/mods/fika-server/assets/configs/fika.jsonc`. Dort müssen `server.SPT.http.port` und
-`server.SPT.http.backendPort` auf den Allocation-Port des Servers gesetzt werden (und `forceIp`
-passend dazu), sonst lauscht SPT trotz gepatchter `http.json` wieder auf `6969`.
+**Fika:** Das Fika-Server-Mod überschreibt beim Start die komplette HTTP-Konfiguration aus seiner
+eigenen Datei `user/mods/fika-server/assets/configs/fika.jsonc` (inkl. `backendIp`/`backendPort`).
+Dort muss `server.SPT.http` passend gesetzt werden – sonst überschreibt Fika die Werte aus
+`http.json`:
+- `ip`: `0.0.0.0`, `port`: Allocation-Port (z. B. `25566`)
+- `backendIp`/`backendPort`: wie `BACKEND_HOST`/`BACKEND_PORT` (hinter Cloudflare/Proxy also
+  z. B. `spt.example.com` und `443`, sonst `0.0.0.0` und Allocation-Port)
+- `forceIp` unter `headless` passend zum Port/Backend
 
 **Mods:** Server-Mods in `/home/container/user/mods/` (Dateimanager oder SFTP) legen und den
 Server neu starten. Der Yolk-Container nutzt den Benutzer `container` (Wings startet ihn mit
