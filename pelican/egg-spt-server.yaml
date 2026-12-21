@@ -38,9 +38,9 @@ config:
       parser: json
       find:
         ip: '0.0.0.0'
-        backendIp: '0.0.0.0'
+        backendIp: '{{server.environment.BACKEND_HOST}}'
         port: '{{server.allocations.default.port}}'
-        backendPort: '{{server.allocations.default.port}}'
+        backendPort: '{{server.environment.BACKEND_PORT}}'
   startup:
     done:
       - 'Server has started, happy playing'
@@ -160,3 +160,32 @@ variables:
       - required
       - string
       - 'size:64'
+  - sort: 4
+    name: 'Backend Host'
+    description: |-
+      Hostname or IP that SPT advertises to the game client in its backend URL
+      (http.json -> backendIp). 0.0.0.0 derives it from the request's Host header
+      (works for direct IP:port access). Behind Cloudflare / a reverse proxy enter
+      your public hostname, e.g. spt.example.com, and set Backend Port to 443.
+    env_variable: BACKEND_HOST
+    default_value: '0.0.0.0'
+    user_viewable: true
+    user_editable: false
+    rules:
+      - required
+      - string
+      - 'max:255'
+  - sort: 5
+    name: 'Backend Port'
+    description: |-
+      Port that SPT advertises to the game client in its backend URL
+      (http.json -> backendPort). Use 443 when the server is reached through
+      Cloudflare / a reverse proxy on HTTPS, otherwise use the allocation port.
+    env_variable: BACKEND_PORT
+    default_value: '443'
+    user_viewable: true
+    user_editable: false
+    rules:
+      - required
+      - integer
+      - 'between:1,65535'

@@ -135,12 +135,19 @@ Danach einen Server mit dem Egg anlegen – die Allocation (Port) wird automatis
 `SPT_SHA256`, entpackt `SPT_Runtime/` nach `/mnt/server`, setzt `http.json` auf `0.0.0.0` und
 lässt ein vorhandenes `user/`-Verzeichnis unangetastet (Updates/Reinstall behalten Profile).
 
-**Variablen:** `SPT_VERSION` (`4.1.7`), `SPT_BUILD` (`40743-2ef1a5a`), `SPT_SHA256` – sichtbar,
-aber nur für Admins änderbar. Für eine neue SPT-Version alle drei Werte anpassen.
+**Variablen:** `SPT_VERSION` (`4.1.7`), `SPT_BUILD` (`40743-2ef1a5a`), `SPT_SHA256`,
+`BACKEND_HOST` (`0.0.0.0`) und `BACKEND_PORT` (`443`) – sichtbar, aber nur für Admins änderbar.
+Für eine neue SPT-Version die drei SPT-Werte anpassen.
 
-**Port:** Der Egg-Config-Parser schreibt bei jedem Start `ip`/`backendIp` = `0.0.0.0` und
-`port`/`backendPort` = zugewiesene Allocation in `SPT_Data/configs/http.json`. Der Spiel-Client
-verbindet sich also über `https://<node-ip>:<allocation-port>`.
+**Port & Backend-URL:** Der Egg-Config-Parser schreibt bei jedem Start `ip` = `0.0.0.0` und
+`port` = zugewiesene Allocation in `SPT_Data/configs/http.json`. Zusätzlich landen
+`BACKEND_HOST`/`BACKEND_PORT` in `backendIp`/`backendPort`: SPT gibt diese URL dem Spiel-Client
+nach `/client/game/mode` als neue Backend-Adresse zurück.
+- **Direkt** (`https://<node-ip>:<allocation-port>`): `BACKEND_HOST=0.0.0.0` (Hostname wird aus
+  dem Request-Host abgeleitet) und `BACKEND_PORT=<allocation-port>`.
+- **Hinter Cloudflare / Reverse Proxy** (`https://spt.example.com`, Port 443): `BACKEND_HOST=spt.example.com`,
+  `BACKEND_PORT=443`. Sonst schickt der Server den Client auf `https://spt.example.com:<allocation-port>`,
+  was hinter Cloudflare nicht erreichbar ist (der Client bleibt dann im Hauptmenü hängen).
 
 **Fika:** Das Fika-Server-Mod überschreibt beim Start die HTTP-Konfiguration aus seiner eigenen
 Datei `user/mods/fika-server/assets/configs/fika.jsonc`. Dort müssen `server.SPT.http.port` und
