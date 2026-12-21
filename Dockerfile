@@ -34,7 +34,7 @@ RUN curl -fsSL --retry 3 --retry-delay 5 -o spt.7z "${SPT_URL}" \
 # ---------------------------------------------------------------------------
 # Stage 2: runtime
 # ---------------------------------------------------------------------------
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-bookworm-slim AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS runtime
 
 ARG SPT_VERSION
 

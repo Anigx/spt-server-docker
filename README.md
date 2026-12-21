@@ -57,7 +57,7 @@ Das Image enthält nur den Server.
 
 | | |
 |---|---|
-| Basis | `mcr.microsoft.com/dotnet/aspnet:10.0-bookworm-slim` |
+| Basis | `mcr.microsoft.com/dotnet/aspnet:10.0-noble` |
 | Server | `dotnet SPT.Server.Linux.dll` (offizieller Linux-Build aus dem Release) |
 | Port | `6969/tcp` (HTTPS + WebSocket) |
 | Benutzer | `spt` (UID/GID `10001`) |
