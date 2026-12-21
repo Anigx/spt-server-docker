@@ -214,4 +214,4 @@ jobs:
         if: always()
         run: |
           docker rm -f spt-egg-install spt-egg-smoke || true
-          if [ -f /tmp/spt-egg-datadir ]; then rm -rf "$(cat /tmp/spt-egg-datadir)"; fi
+          if [ -f /tmp/spt-egg-datadir ]; then sudo rm -rf "$(cat /tmp/spt-egg-datadir)" || true; fi
