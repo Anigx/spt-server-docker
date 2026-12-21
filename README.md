@@ -116,6 +116,9 @@ auf `main`, bei Tags `v*` und manuell (`workflow_dispatch`):
 | `sha-<short>` | Commit-basierter Build |
 | `X.Y.Z` / `X.Y` | aus Git-Tags `vX.Y.Z` |
 
+Nach dem Build startet der Workflow das Image als Smoke-Test, wartet bis
+`https://127.0.0.1:6969/launcher/v2/ping` antwortet und gibt die Server-Logs aus.
+
 Manuell bauen (ohne Registry):
 
 ```bash

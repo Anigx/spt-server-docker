@@ -53,12 +53,42 @@ jobs:
             type=sha,format=short
 
       - name: Build and push
+        id: build
         uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/amd64
+          load: true
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Smoke test container
+        run: |
+          set -euo pipefail
+          IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}"
+          echo "Starting $IMAGE"
+          docker run -d --name spt-smoke -e TZ=Europe/Berlin -p 6969:6969 "$IMAGE"
+          for i in $(seq 1 70); do
+            if curl -ksSf --max-time 5 https://127.0.0.1:6969/launcher/v2/ping > /dev/null; then
+              echo "SPT server answered on https://127.0.0.1:6969 after $((i * 3))s"
+              docker inspect --format '{{.State.Health.Status}}' spt-smoke || true
+              docker logs spt-smoke 2>&1 | tail -n 15
+              exit 0
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' spt-smoke)" != "true" ]; then
+              echo "Container exited unexpectedly"
+              docker logs spt-smoke
+              exit 1
+            fi
+            sleep 3
+          done
+          echo "Timed out waiting for the server"
+          docker logs spt-smoke
+          exit 1
+
+      - name: Remove smoke container
+        if: always()
+        run: docker rm -f spt-smoke || true
