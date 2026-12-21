@@ -8,6 +8,7 @@ Das Image wird per GitHub Actions gebaut und in die GitHub Container Registry (`
 
 - **Info- & Downloadseite:** https://Anigx.github.io/spt-server-docker/
 - **Container-Image:** `ghcr.io/Anigx/spt-server-docker:latest`
+- **Pelican-Panel-Egg:** [`pelican/egg-spt-server.yaml`](pelican/egg-spt-server.yaml) (Yolk-Tag `:pelican`, Format `PLCN_v3`)
 - **Zielversion:** SPT `4.1.7` · Escape from Tarkov `0.16.9.40743`
 
 > Inoffizielles Community-Projekt. Weder mit Battlestate Games noch mit dem SPT-Team verbunden.
@@ -105,6 +106,50 @@ docker restart spt-server
 Mod-Inhalte sind in `.gitignore` ausgeschlossen; nur `mods/README.md` wird versioniert.
 Client-Mods müssen zusätzlich im Spiel-Ordner liegen.
 
+## Pelican Panel (Egg)
+
+Für eine Pelican-Panel-Instanz gibt es ein fertiges Egg im Format `PLCN_v3`:
+[`pelican/egg-spt-server.yaml`](pelican/egg-spt-server.yaml).
+
+**Importieren:** Admin-Bereich → *Eggs* → *Import* → URL
+
+```
+https://raw.githubusercontent.com/Anigx/spt-server-docker/main/pelican/egg-spt-server.yaml
+```
+
+Alternativ die Datei herunterladen und hochladen (der `update_url` im Egg zeigt auf dieselbe URL).
+Danach einen Server mit dem Egg anlegen – die Allocation (Port) wird automatisch in
+`SPT_Data/configs/http.json` geschrieben.
+
+| | |
+|---|---|
+| Yolk (Docker-Image) | `ghcr.io/Anigx/spt-server-docker:pelican` (aus [`pelican/Dockerfile`](pelican/Dockerfile)) |
+| Startbefehl | `dotnet SPT.Server.Linux.dll` |
+| Installer-Image | `ghcr.io/pelican-eggs/installers:debian` |
+| Server-Dateien | `/home/container` (Release-Inhalt von `SPT_Runtime`, inkl. `SPT_Data`) |
+| Daten | `/home/container/user` (Profile, Certs, Credentials, Logs, Mods) |
+| Stop | `^C` (SIGINT) |
+| Start erkannt an | `Server has started, happy playing` |
+
+**Installationsskript:** lädt `SPT-<SPT_VERSION>-<SPT_BUILD>.7z` vom offiziellen Release, prüft
+`SPT_SHA256`, entpackt `SPT_Runtime/` nach `/mnt/server`, setzt `http.json` auf `0.0.0.0` und
+lässt ein vorhandenes `user/`-Verzeichnis unangetastet (Updates/Reinstall behalten Profile).
+
+**Variablen:** `SPT_VERSION` (`4.1.7`), `SPT_BUILD` (`40743-2ef1a5a`), `SPT_SHA256` – sichtbar,
+aber nur für Admins änderbar. Für eine neue SPT-Version alle drei Werte anpassen.
+
+**Port:** Der Egg-Config-Parser schreibt bei jedem Start `ip`/`backendIp` = `0.0.0.0` und
+`port`/`backendPort` = zugewiesene Allocation in `SPT_Data/configs/http.json`. Der Spiel-Client
+verbindet sich also über `https://<node-ip>:<allocation-port>`.
+
+**Mods:** Server-Mods in `/home/container/user/mods/` (Dateimanager oder SFTP) legen und den
+Server neu starten. Der Yolk-Container läuft als UID `1000`; das Installationsskript setzt die
+Dateien auf `a+rX`, Wings übernimmt den Besitz des Server-Ordners.
+
+Der Workflow testet das Egg bei jedem Push: Er baut den Yolk, führt das Installationsskript aus
+dem YAML in `ghcr.io/pelican-eggs/installers:debian` aus und startet danach den Yolk mit dem
+installierten Server, bis `https://127.0.0.1:6969/launcher/v2/ping` antwortet.
+
 ## Image bauen & veröffentlichen
 
 Der Workflow [`.github/workflows/docker.yml`](.github/workflows/docker.yml) baut bei jedem Push
@@ -112,12 +157,15 @@ auf `main`, bei Tags `v*` und manuell (`workflow_dispatch`):
 
 | Tag | Bedeutung |
 |---|---|
-| `latest` | aktueller Build des Default-Branches |
-| `sha-<short>` | Commit-basierter Build |
-| `X.Y.Z` / `X.Y` | aus Git-Tags `vX.Y.Z` |
+| `latest` | aktueller Build des Default-Branches (eigenständiger Server) |
+| `sha-<short>` | Commit-basierter Build (eigenständiger Server) |
+| `X.Y.Z` / `X.Y` | aus Git-Tags `vX.Y.Z` (eigenständiger Server) |
+| `pelican` | aktueller Pelican-Yolk des Default-Branches (für das Egg) |
+| `pelican-sha-<short>` | Commit-basierter Pelican-Yolk |
 
 Nach dem Build startet der Workflow das Image als Smoke-Test, wartet bis
 `https://127.0.0.1:6969/launcher/v2/ping` antwortet und gibt die Server-Logs aus.
+Ein zweiter Job baut den Pelican-Yolk und testet das Egg inklusive Installationsskript.
 
 Manuell bauen (ohne Registry):
 
@@ -149,10 +197,14 @@ veröffentlicht. Einmalig unter *Settings → Pages → Build and deployment →
 
 ```
 .
-├── .github/workflows/docker.yml   # Buildx-Build → ghcr.io
+├── .github/workflows/docker.yml   # Buildx-Builds (Server + Pelican-Yolk) → ghcr.io, inkl. Egg-Test
 ├── .github/workflows/pages.yml    # Deployt site/ auf GitHub Pages
 ├── docker/entrypoint.sh           # bereitet /opt/spt/user vor und startet den Server
 ├── mods/                          # optionale Server-Mods (Inhalte git-ignoriert)
+├── pelican/
+│   ├── Dockerfile                 # Pelican-Yolk (Tag :pelican)
+│   ├── entrypoint.sh              # löst STARTUP auf und startet den Server
+│   └── egg-spt-server.yaml        # Pelican-Egg (PLCN_v3) zum Importieren
 ├── site/                          # statische Info- & Downloadseite (GitHub Pages)
 ├── Dockerfile
 ├── compose.yaml

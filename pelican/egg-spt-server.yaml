@@ -1,0 +1,160 @@
+_comment: 'DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PANEL'
+meta:
+  version: PLCN_v3
+  update_url: 'https://raw.githubusercontent.com/Anigx/spt-server-docker/main/pelican/egg-spt-server.yaml'
+exported_at: '2026-12-21T18:00:00+00:00'
+name: 'SPT Server (Singleplayer Tarkov)'
+author: anigx@pushedv.de
+uuid: fa9e1632-6a4a-4d01-b659-1d3becebec85
+description: |-
+  Singleplayer Tarkov (SPT) 4.1.7 server for Escape from Tarkov 0.16.9.40743.
+
+  Downloads the official SPT release (SPT_Runtime) from GitHub and runs the Linux build
+  in a Pelican yolk based on ASP.NET Core 10. Profiles, certificates, logs and mods are
+  stored persistently in /home/container/user.
+
+  The allocated server port is written into SPT_Data/configs/http.json on every boot
+  (HTTPS + WebSocket on the same port). The first login uses the SPT default credentials
+  spt / spt - change the password right away.
+
+  The client still needs a legal copy of Escape from Tarkov 0.16.9.40743 plus the SPT
+  Launcher/Patch from the official release.
+icon: null
+tags:
+  - eft
+  - tarkov
+  - spt
+  - singleplayer
+  - dotnet
+features: {}
+docker_images:
+  'SPT Yolk (Linux / ASP.NET 10)': 'ghcr.io/anigx/spt-server-docker:pelican'
+file_denylist: []
+startup_commands:
+  Default: 'dotnet SPT.Server.Linux.dll'
+config:
+  files:
+    'SPT_Data/configs/http.json':
+      parser: json
+      find:
+        ip: '0.0.0.0'
+        backendIp: '0.0.0.0'
+        port: '{{server.allocations.default.port}}'
+        backendPort: '{{server.allocations.default.port}}'
+  startup:
+    done:
+      - 'Server has started, happy playing'
+      - 'Der Server ist gestartet'
+  logs: {}
+  stop: '^C'
+scripts:
+  installation:
+    script: |-
+      #!/bin/bash
+      # SPT Server (Singleplayer Tarkov) installation script for Pelican Panel
+      #
+      # Server Files: /mnt/server
+
+      set -euo pipefail
+
+      SPT_VERSION="${SPT_VERSION:-4.1.7}"
+      SPT_BUILD="${SPT_BUILD:-40743-2ef1a5a}"
+      SPT_SHA256="${SPT_SHA256:-53358b00180c499797de1b79aff8825605f728d540ac9ee2a5127bac75043951}"
+      SPT_URL="https://github.com/SP-Tushonka/build/releases/download/${SPT_VERSION}/SPT-${SPT_VERSION}-${SPT_BUILD}.7z"
+
+      echo "Installing SPT ${SPT_VERSION} (build ${SPT_BUILD})"
+      echo "Release: ${SPT_URL}"
+
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get update -y > /dev/null
+      apt-get install -y --no-install-recommends ca-certificates curl p7zip-full > /dev/null 2>&1 \
+          || apt-get install -y --no-install-recommends ca-certificates curl 7zip > /dev/null
+
+      SEVENZ=""
+      for candidate in 7z 7zz 7za; do
+          if command -v "${candidate}" > /dev/null 2>&1; then
+              SEVENZ="${candidate}"
+              break
+          fi
+      done
+      if [ -z "${SEVENZ}" ]; then
+          echo "ERROR: no 7-Zip binary (7z/7zz/7za) available after installation"
+          exit 1
+      fi
+
+      WORKDIR="$(mktemp -d /tmp/spt-install.XXXXXX)"
+      cleanup() {
+          rm -rf "${WORKDIR}"
+      }
+      trap cleanup EXIT
+
+      echo "Downloading SPT release..."
+      curl -fsSL --retry 3 --retry-delay 5 -o "${WORKDIR}/spt.7z" "${SPT_URL}"
+
+      echo "${SPT_SHA256}  ${WORKDIR}/spt.7z" | sha256sum -c -
+
+      echo "Extracting SPT_Runtime..."
+      "${SEVENZ}" x -y "${WORKDIR}/spt.7z" 'SPT_Runtime/*' "-o${WORKDIR}/extract" > /dev/null
+
+      if [ ! -f "${WORKDIR}/extract/SPT_Runtime/SPT.Server.Linux.dll" ]; then
+          echo "ERROR: SPT.Server.Linux.dll was not found in the archive"
+          exit 1
+      fi
+
+      mkdir -p /mnt/server
+      cd /mnt/server
+
+      # Copy the server files. Existing data in user/ (profiles, certs, credentials,
+      # mods) is left untouched, so reinstalling/updating keeps everything.
+      cp -a "${WORKDIR}/extract/SPT_Runtime/." /mnt/server/
+
+      # Listen on all interfaces; the port itself is written by the egg config parser
+      # on every boot, this makes the file valid even before the first start.
+      if [ -f "SPT_Data/configs/http.json" ]; then
+          sed -i \
+              -e 's/"ip": "127.0.0.1"/"ip": "0.0.0.0"/' \
+              -e 's/"backendIp": "127.0.0.1"/"backendIp": "0.0.0.0"/' \
+              SPT_Data/configs/http.json
+      fi
+
+      # Files are extracted as root; make sure the runtime user can read everything.
+      chmod -R a+rX /mnt/server
+
+      echo "SPT ${SPT_VERSION} installed to /mnt/server"
+      echo "Installation completed successfully"
+    container: 'ghcr.io/pelican-eggs/installers:debian'
+    entrypoint: bash
+variables:
+  - sort: 1
+    name: 'SPT Version'
+    description: 'SPT release version to install. Must match the tag of the release on github.com/SP-Tushonka/build (default: 4.1.7 for EFT 0.16.9.40743).'
+    env_variable: SPT_VERSION
+    default_value: '4.1.7'
+    user_viewable: true
+    user_editable: false
+    rules:
+      - required
+      - string
+      - 'max:20'
+  - sort: 2
+    name: 'SPT Build'
+    description: 'Build suffix of the release archive: SPT-<version>-<build>.7z (default: 40743-2ef1a5a).'
+    env_variable: SPT_BUILD
+    default_value: '40743-2ef1a5a'
+    user_viewable: true
+    user_editable: false
+    rules:
+      - required
+      - string
+      - 'max:40'
+  - sort: 3
+    name: 'SPT SHA-256'
+    description: 'SHA-256 checksum of the release archive, verified before extraction.'
+    env_variable: SPT_SHA256
+    default_value: '53358b00180c499797de1b79aff8825605f728d540ac9ee2a5127bac75043951'
+    user_viewable: true
+    user_editable: false
+    rules:
+      - required
+      - string
+      - 'size:64'

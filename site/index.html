@@ -28,6 +28,7 @@
       <nav class="primary-nav" id="primaryNav" aria-label="Hauptnavigation">
         <a href="#features">Features</a>
         <a href="#quickstart">Schnellstart</a>
+        <a href="#pelican">Pelican</a>
         <a href="#downloads">Downloads</a>
         <a href="#faq">FAQ</a>
         <a class="btn btn-ghost btn-sm" href="https://github.com/Anigx/spt-server-docker" target="_blank" rel="noopener">
@@ -214,8 +215,70 @@ docker compose logs -f --tail=20</code></pre>
       </div>
     </section>
 
+    <!-- PELICAN -->
+    <section class="section" id="pelican">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Pelican Panel</p>
+          <h2>Fertiges Egg für dein Panel.</h2>
+          <p>Einmal importieren, Server anlegen, starten – das Egg installiert SPT automatisch in <code>/home/container</code> und übernimmt den zugewiesenen Allocation-Port.</p>
+        </div>
+
+        <div class="pelican-grid">
+          <div class="pelican-steps">
+            <div class="pelican-step">
+              <span class="pelican-num">1</span>
+              <div>
+                <h3>Egg importieren</h3>
+                <p>Im Panel unter <em>Admin → Eggs → Import</em> die folgende URL einfügen – oder die YAML-Datei herunterladen und hochladen.</p>
+                <div class="code-block">
+                  <div class="code-head"><span>Egg-URL (PLCN_v3)</span><button class="copy-btn" data-copy="https://raw.githubusercontent.com/Anigx/spt-server-docker/main/pelican/egg-spt-server.yaml" type="button">Kopieren</button></div>
+                  <pre><code>https://raw.githubusercontent.com/Anigx/spt-server-docker/main/pelican/egg-spt-server.yaml</code></pre>
+                </div>
+              </div>
+            </div>
+            <div class="pelican-step">
+              <span class="pelican-num">2</span>
+              <div>
+                <h3>Server anlegen</h3>
+                <p>Neuen Server mit dem Egg <strong>SPT Server (Singleplayer Tarkov)</strong> erstellen, eine Allocation (Port) wählen und mindestens 4&nbsp;GB RAM zuweisen. Die Installation lädt das offizielle SPT-4.1.7-Release und prüft die SHA-256-Summe.</p>
+              </div>
+            </div>
+            <div class="pelican-step">
+              <span class="pelican-num">3</span>
+              <div>
+                <h3>Starten &amp; verbinden</h3>
+                <p>Auf <em>Start</em> klicken. Sobald <code>Server has started, happy playing</code> im Log erscheint, ist der Server unter <code>https://&lt;node-ip&gt;:&lt;port&gt;</code> erreichbar. Standard-Login: <code>spt</code> / <code>spt</code>.</p>
+                <div class="callout">
+                  <strong>Mods &amp; Profile:</strong> Alles liegt dauerhaft unter <code>/home/container/user</code> – Mods einfach über den Dateimanager nach <code>user/mods/</code> hochladen und den Server neu starten.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="pelican-card" aria-label="Egg-Details">
+            <h3>Egg-Details</h3>
+            <dl class="kv">
+              <div><dt>Format</dt><dd><code>PLCN_v3</code> (YAML)</dd></div>
+              <div><dt>Yolk-Image</dt><dd><code>ghcr.io/anigx/spt-server-docker:pelican</code></dd></div>
+              <div><dt>Startbefehl</dt><dd><code>dotnet SPT.Server.Linux.dll</code></dd></div>
+              <div><dt>Port</dt><dd>Allocation → <code>http.json</code> (HTTPS + WSS)</dd></div>
+              <div><dt>Install-Image</dt><dd><code>ghcr.io/pelican-eggs/installers:debian</code></dd></div>
+              <div><dt>Server-Dateien</dt><dd><code>/home/container</code></dd></div>
+              <div><dt>Daten</dt><dd><code>/home/container/user</code></dd></div>
+              <div><dt>Variablen</dt><dd><code>SPT_VERSION</code>, <code>SPT_BUILD</code>, <code>SPT_SHA256</code></dd></div>
+            </dl>
+            <div class="download-actions">
+              <a class="btn btn-primary" href="https://raw.githubusercontent.com/Anigx/spt-server-docker/main/pelican/egg-spt-server.yaml" target="_blank" rel="noopener">Egg herunterladen</a>
+              <a class="btn btn-secondary" href="https://github.com/Anigx/spt-server-docker/blob/main/pelican/egg-spt-server.yaml" target="_blank" rel="noopener">Auf GitHub ansehen</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
     <!-- DOWNLOADS -->
-    <section class="section" id="downloads">
+    <section class="section section-alt" id="downloads">
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">Downloads</p>
@@ -245,6 +308,16 @@ docker compose logs -f --tail=20</code></pre>
             </div>
           </article>
           <article class="download-card">
+            <div class="download-icon">🪶</div>
+            <h3>Pelican Panel Egg</h3>
+            <p>Fertige Egg-Definition (<code>PLCN_v3</code>) für Pelican Panel inklusive Installationsskript, Port-Parser und Yolk-Image <code>:pelican</code>.</p>
+            <code class="download-ref">pelican/egg-spt-server.yaml</code>
+            <div class="download-actions">
+              <a class="btn btn-primary" href="https://raw.githubusercontent.com/Anigx/spt-server-docker/main/pelican/egg-spt-server.yaml" target="_blank" rel="noopener">YAML herunterladen</a>
+              <button class="btn btn-secondary copy-btn" data-copy="https://raw.githubusercontent.com/Anigx/spt-server-docker/main/pelican/egg-spt-server.yaml" type="button">Import-URL kopieren</button>
+            </div>
+          </article>
+          <article class="download-card">
             <div class="download-icon">🎮</div>
             <h3>SPT 4.1.7 Release (Launcher &amp; Patch)</h3>
             <p>Der offizielle SPT-Build für <em>Escape from Tarkov</em> <code>0.16.9.40743</code> – enthält Launcher, BepInEx und Server.</p>
@@ -258,7 +331,7 @@ docker compose logs -f --tail=20</code></pre>
     </section>
 
     <!-- FAQ -->
-    <section class="section section-alt" id="faq">
+    <section class="section" id="faq">
       <div class="container narrow">
         <div class="section-head">
           <p class="eyebrow">FAQ</p>
@@ -297,6 +370,13 @@ docker compose logs -f --tail=20</code></pre>
           Für einen neuen SPT-Stand reicht ein neuer Tag <code>vX.Y.Z</code> im Repository – der Workflow baut und pusht das Image automatisch.
           Die SPT-Version selbst wird im <code>Dockerfile</code> über die Argumente <code>SPT_VERSION</code>, <code>SPT_BUILD</code> und
           <code>SPT_SHA256</code> gepflegt.</p>
+        </details>
+        <details>
+          <summary>Kann ich SPT auch in Pelican Panel betreiben?</summary>
+          <p>Ja. Importiere <code>pelican/egg-spt-server.yaml</code> über die Import-URL im Panel und lege einen Server mit dem Egg an.
+          Das Egg nutzt den Pelican-Yolk <code>ghcr.io/anigx/spt-server-docker:pelican</code>, installiert das offizielle SPT-Release
+          nach <code>/home/container</code> und schreibt den Allocation-Port bei jedem Start in <code>SPT_Data/configs/http.json</code>.
+          Alle Daten liegen persistent unter <code>/home/container/user</code>. Mehr dazu im Abschnitt <a href="#pelican">Pelican Panel</a>.</p>
         </details>
         <details>
           <summary>Warum lädt der Container das SPT-Release selbst herunter?</summary>

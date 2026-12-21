@@ -92,3 +92,123 @@ jobs:
       - name: Remove smoke container
         if: always()
         run: docker rm -f spt-smoke || true
+
+  pelican:
+    name: Pelican yolk + egg test (linux/amd64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract yolk metadata
+        id: yolk_meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=pelican,enable={{is_default_branch}}
+            type=sha,format=short,prefix=pelican-sha-
+
+      - name: Build Pelican yolk
+        id: yolk_build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: pelican/Dockerfile
+          platforms: linux/amd64
+          load: true
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.yolk_meta.outputs.tags }}
+          labels: ${{ steps.yolk_meta.outputs.labels }}
+          cache-from: type=gha,scope=pelican
+          cache-to: type=gha,mode=max,scope=pelican
+
+      - name: Smoke test yolk entrypoint
+        run: |
+          set -euo pipefail
+          IMAGE="$(echo '${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}' | tr '[:upper:]' '[:lower:]')@${{ steps.yolk_build.outputs.digest }}"
+          docker run --rm -e STARTUP='echo YOLK_OK && dotnet --list-runtimes' "$IMAGE" | tee /tmp/yolk-smoke.log
+          grep -q 'YOLK_OK' /tmp/yolk-smoke.log
+          grep -q 'Microsoft.AspNetCore.App' /tmp/yolk-smoke.log
+
+      - name: Test egg install script and server boot
+        run: |
+          set -euo pipefail
+
+          # Extract the install script and default variables from the PLCN_v3 egg
+          python3 -c "import yaml" 2> /dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq python3-yaml; }
+          python3 - <<'PY' > /tmp/egg-install.sh
+          import yaml
+          with open('pelican/egg-spt-server.yaml') as f:
+              egg = yaml.safe_load(f)
+          print(egg['scripts']['installation']['script'])
+          PY
+          head -n 5 /tmp/egg-install.sh
+
+          eval "$(python3 - <<'PY'
+          import shlex, yaml
+          with open('pelican/egg-spt-server.yaml') as f:
+              egg = yaml.safe_load(f)
+          for v in egg['variables']:
+              print(f"export {v['env_variable']}={shlex.quote(str(v['default_value']))}")
+          PY
+          )"
+
+          DATA_DIR="$(mktemp -d /tmp/spt-egg-data.XXXXXX)"
+          echo "$DATA_DIR" > /tmp/spt-egg-datadir
+
+          # Same invocation as Wings uses for the installation container
+          docker run --rm --name spt-egg-install \
+            -v "$DATA_DIR:/mnt/server" \
+            -v /tmp/egg-install.sh:/mnt/install/install.sh:ro \
+            -e SPT_VERSION -e SPT_BUILD -e SPT_SHA256 \
+            "$(python3 -c "import yaml; print(yaml.safe_load(open('pelican/egg-spt-server.yaml'))['scripts']['installation']['container'])")" \
+            bash /mnt/install/install.sh
+
+          test -f "$DATA_DIR/SPT.Server.Linux.dll"
+          test -f "$DATA_DIR/SPT_Data/configs/http.json"
+          sudo chown -R 1000:1000 "$DATA_DIR"
+
+          IMAGE="$(echo '${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}' | tr '[:upper:]' '[:lower:]')@${{ steps.yolk_build.outputs.digest }}"
+          STARTUP_CMD="$(python3 -c "import yaml; print(yaml.safe_load(open('pelican/egg-spt-server.yaml'))['startup_commands']['Default'])")"
+          echo "Starting yolk with STARTUP='${STARTUP_CMD}'"
+          docker run -d --name spt-egg-smoke \
+            -e STARTUP="$STARTUP_CMD" \
+            -e TZ=Europe/Berlin \
+            -p 6969:6969 \
+            -v "$DATA_DIR:/home/container" \
+            "$IMAGE"
+
+          for i in $(seq 1 80); do
+            if curl -ksSf --max-time 5 https://127.0.0.1:6969/launcher/v2/ping > /dev/null; then
+              echo "Pelican egg server answered on https://127.0.0.1:6969 after $((i * 3))s"
+              docker logs spt-egg-smoke 2>&1 | tail -n 20
+              exit 0
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' spt-egg-smoke)" != "true" ]; then
+              echo "Pelican egg container exited unexpectedly"
+              docker logs spt-egg-smoke
+              exit 1
+            fi
+            sleep 3
+          done
+          echo "Timed out waiting for the Pelican egg server"
+          docker logs spt-egg-smoke
+          exit 1
+
+      - name: Clean up egg test
+        if: always()
+        run: |
+          docker rm -f spt-egg-install spt-egg-smoke || true
+          if [ -f /tmp/spt-egg-datadir ]; then rm -rf "$(cat /tmp/spt-egg-datadir)"; fi
