@@ -82,7 +82,10 @@ scripts:
           exit 1
       fi
 
-      WORKDIR="$(mktemp -d /tmp/spt-install.XXXXXX)"
+      # Work inside the server volume: Wings mounts /tmp as a small tmpfs,
+      # which is too small for the ~160 MB archive and ~900 MB extraction.
+      mkdir -p /mnt/server
+      WORKDIR="$(mktemp -d /mnt/server/.spt-install.XXXXXX)"
       cleanup() {
           rm -rf "${WORKDIR}"
       }
@@ -101,7 +104,6 @@ scripts:
           exit 1
       fi
 
-      mkdir -p /mnt/server
       cd /mnt/server
 
       # Copy the server files. Existing data in user/ (profiles, certs, credentials,
