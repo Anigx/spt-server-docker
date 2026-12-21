@@ -68,7 +68,7 @@ jobs:
       - name: Smoke test container
         run: |
           set -euo pipefail
-          IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}"
+          IMAGE="$(echo '${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}' | tr '[:upper:]' '[:lower:]')@${{ steps.build.outputs.digest }}"
           echo "Starting $IMAGE"
           docker run -d --name spt-smoke -e TZ=Europe/Berlin -p 6969:6969 "$IMAGE"
           for i in $(seq 1 70); do
