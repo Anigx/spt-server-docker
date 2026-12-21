@@ -142,6 +142,11 @@ aber nur für Admins änderbar. Für eine neue SPT-Version alle drei Werte anpas
 `port`/`backendPort` = zugewiesene Allocation in `SPT_Data/configs/http.json`. Der Spiel-Client
 verbindet sich also über `https://<node-ip>:<allocation-port>`.
 
+**Fika:** Das Fika-Server-Mod überschreibt beim Start die HTTP-Konfiguration aus seiner eigenen
+Datei `user/mods/fika-server/assets/configs/fika.jsonc`. Dort müssen `server.SPT.http.port` und
+`server.SPT.http.backendPort` auf den Allocation-Port des Servers gesetzt werden (und `forceIp`
+passend dazu), sonst lauscht SPT trotz gepatchter `http.json` wieder auf `6969`.
+
 **Mods:** Server-Mods in `/home/container/user/mods/` (Dateimanager oder SFTP) legen und den
 Server neu starten. Der Yolk-Container nutzt den Benutzer `container` (Wings startet ihn mit
 seiner eigenen UID); das Installationsskript setzt die Dateien auf `a+rX`, Wings übernimmt den
