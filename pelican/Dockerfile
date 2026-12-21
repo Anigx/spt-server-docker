@@ -19,7 +19,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl tzdata tini iproute2 openssl \
  && rm -rf /var/lib/apt/lists/* \
- && useradd --uid 1000 --create-home --home-dir /home/container --shell /bin/bash container
+ && useradd --create-home --home-dir /home/container --shell /bin/bash container
 
 USER container
 ENV USER=container HOME=/home/container

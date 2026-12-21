@@ -143,8 +143,9 @@ aber nur für Admins änderbar. Für eine neue SPT-Version alle drei Werte anpas
 verbindet sich also über `https://<node-ip>:<allocation-port>`.
 
 **Mods:** Server-Mods in `/home/container/user/mods/` (Dateimanager oder SFTP) legen und den
-Server neu starten. Der Yolk-Container läuft als UID `1000`; das Installationsskript setzt die
-Dateien auf `a+rX`, Wings übernimmt den Besitz des Server-Ordners.
+Server neu starten. Der Yolk-Container nutzt den Benutzer `container` (Wings startet ihn mit
+seiner eigenen UID); das Installationsskript setzt die Dateien auf `a+rX`, Wings übernimmt den
+Besitz des Server-Ordners.
 
 Der Workflow testet das Egg bei jedem Push: Er baut den Yolk, führt das Installationsskript aus
 dem YAML in `ghcr.io/pelican-eggs/installers:debian` aus und startet danach den Yolk mit dem

@@ -178,9 +178,12 @@ jobs:
 
           test -f "$DATA_DIR/SPT.Server.Linux.dll"
           test -f "$DATA_DIR/SPT_Data/configs/http.json"
-          sudo chown -R 1000:1000 "$DATA_DIR"
 
           IMAGE="$(echo '${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}' | tr '[:upper:]' '[:lower:]')@${{ steps.yolk_build.outputs.digest }}"
+          YOLK_USER="$(docker run --rm --entrypoint id "$IMAGE" -u container):$(docker run --rm --entrypoint id "$IMAGE" -g container)"
+          echo "Yolk container user: ${YOLK_USER}"
+          # Wings chowns the server directory to its container user before boot
+          sudo chown -R "${YOLK_USER}" "$DATA_DIR"
           STARTUP_CMD="$(python3 -c "import yaml; print(yaml.safe_load(open('pelican/egg-spt-server.yaml'))['startup_commands']['Default'])")"
           echo "Starting yolk with STARTUP='${STARTUP_CMD}'"
           docker run -d --name spt-egg-smoke \
