@@ -138,9 +138,9 @@ jobs:
         run: |
           set -euo pipefail
           IMAGE="$(echo '${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}' | tr '[:upper:]' '[:lower:]')@${{ steps.yolk_build.outputs.digest }}"
-          docker run --rm -e STARTUP='echo YOLK_OK && dotnet --list-runtimes' "$IMAGE" | tee /tmp/yolk-smoke.log
-          grep -q 'YOLK_OK' /tmp/yolk-smoke.log
+          docker run --rm -e STARTUP='dotnet --list-runtimes' "$IMAGE" | tee /tmp/yolk-smoke.log
           grep -q 'Microsoft.AspNetCore.App' /tmp/yolk-smoke.log
+          grep -q 'Microsoft.NETCore.App' /tmp/yolk-smoke.log
 
       - name: Test egg install script and server boot
         run: |
