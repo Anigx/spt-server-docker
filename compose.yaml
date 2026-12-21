@@ -1,0 +1,16 @@
+services:
+  spt-server:
+    image: ghcr.io/Anigx/spt-server-docker:latest
+    build:
+      context: .
+    container_name: spt-server
+    restart: unless-stopped
+    ports:
+      - "6969:6969"
+    environment:
+      TZ: Europe/Berlin
+    volumes:
+      - spt_user:/opt/spt/user
+
+volumes:
+  spt_user:

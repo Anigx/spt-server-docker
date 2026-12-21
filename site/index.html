@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPT Server Docker – Escape from Tarkov Singleplayer-Server im Container</title>
+  <meta name="description" content="SPT 4.1.7 Server als Docker-Image: offizieller Linux-Server, persistente Profile, optionale Mods, automatische Builds über GitHub Actions.">
+  <meta property="og:title" content="SPT Server Docker">
+  <meta property="og:description" content="Escape from Tarkov Singleplayer-Server (SPT 4.1.7) als Docker-Image – in zwei Minuten läuft dein eigener Server.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141712'/%3E%3Cpath d='M32 10 52 20v18c0 10-8.5 15.6-20 18-11.5-2.4-20-8-20-18V20z' fill='none' stroke='%23e0a93b' stroke-width='4'/%3E%3Cpath d='M22 32h20M32 22v20' stroke='%23e0a93b' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="SPT Server Docker Startseite">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34"><path d="M32 8 54 19v20c0 11-9.4 17.3-22 20-12.6-2.7-22-9-22-20V19z" fill="none" stroke="currentColor" stroke-width="4"/><path d="M21 33h22M32 22v22" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-text">SPT<span>Server</span><em>.docker</em></span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" aria-label="Menü öffnen">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primaryNav" aria-label="Hauptnavigation">
+        <a href="#features">Features</a>
+        <a href="#quickstart">Schnellstart</a>
+        <a href="#downloads">Downloads</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/Anigx/spt-server-docker" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> SPT 4.1.7 &middot; EFT 0.16.9.40743</p>
+          <h1>Dein eigener <span class="grad">Tarkov-Server</span>.<br>In Docker. In zwei Minuten.</h1>
+          <p class="lead">
+            Der offizielle SPT-Server als schlankes Linux-Container-Image. Images werden automatisch
+            per GitHub Actions gebaut, geprüft und in die GitHub Container Registry geladen – inklusive
+            persistentem <code>user</code>-Volume, Healthcheck und optionalen Server-Mods.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/Anigx/spt-server-docker/pkgs/container/spt-server-docker" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-2.85 17.54c.45.08.62-.2.62-.44v-1.53c-2.5.55-3.04-1.2-3.04-1.2-.41-1.04-1-1.32-1-1.32-.82-.56.06-.55.06-.55.9.06 1.38.93 1.38.93.8 1.38 2.1.98 2.62.75.08-.58.32-.98.57-1.2-2-.23-4.1-1-4.1-4.45 0-.98.35-1.79.93-2.42-.1-.23-.4-1.15.09-2.4 0 0 .75-.24 2.47.92a8.6 8.6 0 0 1 4.5 0c1.71-1.16 2.46-.92 2.46-.92.5 1.25.19 2.17.09 2.4.58.63.93 1.44.93 2.42 0 3.46-2.11 4.22-4.11 4.44.32.28.61.83.61 1.67v2.48c0 .24.16.53.62.44A9 9 0 0 0 12 3z"/></svg>
+              Image holen
+            </a>
+            <a class="btn btn-secondary" href="#quickstart">
+              Schnellstart ansehen
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </a>
+          </div>
+          <ul class="hero-facts" role="list">
+            <li><strong>6969</strong><span>HTTPS-Port</span></li>
+            <li><strong>4.1.7</strong><span>SPT-Version</span></li>
+            <li><strong>amd64</strong><span>Linux-Container</span></li>
+            <li><strong>0 €</strong><span>und Open Source</span></li>
+          </ul>
+        </div>
+
+        <div class="hero-terminal" aria-label="Terminal-Beispiel">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              <span class="terminal-title">~/spt-server-docker — bash</span>
+            </div>
+            <pre class="terminal-body"><code><span class="t-prompt">$</span> <span class="t-cmd">docker pull ghcr.io/Anigx/spt-server-docker:latest</span>
+<span class="t-dim">latest: Pulling from Anigx/spt-server-docker</span>
+<span class="t-ok">✓</span> <span class="t-dim">Downloaded and verified</span>
+
+<span class="t-prompt">$</span> <span class="t-cmd">docker compose up -d</span>
+<span class="t-dim">[+] Running 2/2</span>
+ <span class="t-ok">✔</span> Network spt-server-docker_default  <span class="t-dim">Created</span>
+ <span class="t-ok">✔</span> Container spt-server              <span class="t-dim">Started</span>
+
+<span class="t-prompt">$</span> <span class="t-cmd">docker compose logs -f --tail=3</span>
+<span class="t-dim">Web authentication is enabled.</span>
+<span class="t-dim">Webserver unter https://0.0.0.0:6969 gestartet</span>
+<span class="t-success">Der Server ist gestartet, viel Spaß beim Spielen</span></code></pre>
+          </div>
+          <div class="status-chip status-chip-1"><span class="pulse"></span> Container healthy</div>
+          <div class="status-chip status-chip-2">🔒 TLS aktiv · 127.0.0.1:6969</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Features</p>
+          <h2>Alles, was ein SPT-Server braucht – ohne Basteln.</h2>
+          <p>Ein <code>Dockerfile</code>, eine <code>compose.yaml</code>, zwei GitHub-Workflows. Mehr steckt nicht dahinter.</p>
+        </div>
+        <div class="card-grid">
+          <article class="feature-card">
+            <div class="feature-icon">📦</div>
+            <h3>Offizieller SPT-Server 4.1.7</h3>
+            <p>Das Image lädt beim Build das offizielle Release <code>SPT-4.1.7-40743-2ef1a5a.7z</code> von GitHub, prüft die SHA-256-Summe und nutzt den mitgelieferten Linux-Build (<code>SPT.Server.Linux.dll</code>).</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">💾</div>
+            <h3>Persistente Daten</h3>
+            <p>Certs, Zugangsdaten, Profile, Cache, Logs und Mods liegen im Volume <code>/opt/spt/user</code>. Container-Updates lassen deinen Fortschritt unangetastet.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">🧩</div>
+            <h3>Mods optional einbacken</h3>
+            <p>Server-Mods in den Ordner <code>mods/</code> legen und neu bauen – sie landen automatisch im Image und werden beim ersten Start ins Volume übernommen.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">⚙️</div>
+            <h3>Automatische Builds</h3>
+            <p>Jeder Push auf <code>main</code> und jeder Tag <code>v*</code> baut das Image mit Buildx, cached über GitHub Actions und pusht nach <code>ghcr.io</code>.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">❤️</div>
+            <h3>Healthcheck inklusive</h3>
+            <p>Der Container prüft regelmäßig <code>/launcher/v2/ping</code> über HTTPS und meldet so sauber seinen Zustand – ideal für Watchtower, Portainer &amp; Co.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">🛡️</div>
+            <h3>Sicher &amp; schlank</h3>
+            <p>Basiert auf <code>mcr.microsoft.com/dotnet/aspnet:10.0</code>, läuft als unprivilegierter Benutzer (UID 10001) und lauscht im Container auf <code>0.0.0.0:6969</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICKSTART -->
+    <section class="section section-alt" id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Schnellstart</p>
+          <h2>In drei Schritten zum eigenen Server.</h2>
+          <p>Voraussetzung: Docker Engine oder Docker Desktop auf Linux, Windows (WSL 2) oder macOS.</p>
+        </div>
+
+        <ol class="steps">
+          <li class="step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h3>Image herunterladen</h3>
+              <p>Das Image liegt öffentlich in der GitHub Container Registry.</p>
+              <div class="code-block">
+                <div class="code-head"><span>Terminal</span><button class="copy-btn" data-copy="docker pull ghcr.io/Anigx/spt-server-docker:latest" type="button">Kopieren</button></div>
+                <pre><code>docker pull ghcr.io/Anigx/spt-server-docker:latest</code></pre>
+              </div>
+            </div>
+          </li>
+          <li class="step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h3><code>compose.yaml</code> anlegen</h3>
+              <p>Lege eine Datei <code>compose.yaml</code> in einem beliebigen Ordner an:</p>
+              <div class="code-block">
+                <div class="code-head"><span>compose.yaml</span><button class="copy-btn" data-copy-target="#composeSnippet" type="button">Kopieren</button></div>
+                <pre><code id="composeSnippet">services:
+  spt-server:
+    image: ghcr.io/Anigx/spt-server-docker:latest
+    container_name: spt-server
+    restart: unless-stopped
+    ports:
+      - "6969:6969"
+    environment:
+      TZ: Europe/Berlin
+    volumes:
+      - spt_user:/opt/spt/user
+
+volumes:
+  spt_user:</code></pre>
+              </div>
+            </div>
+          </li>
+          <li class="step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <h3>Starten &amp; verbinden</h3>
+              <p>Container hochfahren, Logs beobachten und den Server im Browser oder Launcher öffnen.</p>
+              <div class="code-block">
+                <div class="code-head"><span>Terminal</span><button class="copy-btn" data-copy="docker compose up -d&#10;docker compose logs -f --tail=20" type="button">Kopieren</button></div>
+                <pre><code>docker compose up -d
+docker compose logs -f --tail=20</code></pre>
+              </div>
+              <div class="callout callout-warn">
+                <strong>Erster Login:</strong> Der Server nutzt standardmäßig die Zugangsdaten <code>spt</code> / <code>spt</code>
+                (Benutzer <code>spt</code>, Passwort <code>spt</code>). Ändere das Passwort sofort in der Server-Weboberfläche
+                unter <code>https://127.0.0.1:6969</code>. Das selbstsignierte Zertifikat musst du im Browser einmal bestätigen.
+              </div>
+            </div>
+          </li>
+        </ol>
+
+        <div class="quickstart-note">
+          <div>
+            <h3>Spiel-Client nicht vergessen</h3>
+            <p>Das Image enthält <strong>nur den Server</strong>. Zum Spielen brauchst du zusätzlich eine legal erworbene
+            Kopie von <em>Escape from Tarkov</em> in der passenden Version <code>0.16.9.40743</code> sowie den SPT-Patch/Launcher
+            aus dem offiziellen Release. Der Launcher verbindet sich anschließend mit <code>https://127.0.0.1:6969</code>.</p>
+          </div>
+          <a class="btn btn-secondary" href="https://github.com/SP-Tushonka/build/releases/tag/4.1.7" target="_blank" rel="noopener">Offizielles SPT-Release ansehen</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOADS -->
+    <section class="section" id="downloads">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Downloads</p>
+          <h2>Alles auf einen Blick.</h2>
+          <p>Container-Image, Quellcode und Spiel-Client-Patch – hier geht's lang.</p>
+        </div>
+        <div class="download-grid">
+          <article class="download-card download-card-primary">
+            <span class="tag">Empfohlen</span>
+            <div class="download-icon">🐳</div>
+            <h3>Docker-Image</h3>
+            <p>Fertiges Linux-Container-Image (amd64) aus der GitHub Container Registry – aktuellster Build von <code>main</code>.</p>
+            <code class="download-ref">ghcr.io/Anigx/spt-server-docker:latest</code>
+            <div class="download-actions">
+              <a class="btn btn-primary" href="https://github.com/Anigx/spt-server-docker/pkgs/container/spt-server-docker" target="_blank" rel="noopener">Paket öffnen</a>
+              <button class="btn btn-secondary copy-btn" data-copy="docker pull ghcr.io/Anigx/spt-server-docker:latest" type="button">Befehl kopieren</button>
+            </div>
+          </article>
+          <article class="download-card">
+            <div class="download-icon">📁</div>
+            <h3>Quellcode &amp; Compose-Datei</h3>
+            <p>Dockerfile, <code>compose.yaml</code>, Workflows und diese Seite – alles im GitHub-Repository, MIT-lizenziert.</p>
+            <code class="download-ref">github.com/Anigx/spt-server-docker</code>
+            <div class="download-actions">
+              <a class="btn btn-secondary" href="https://github.com/Anigx/spt-server-docker" target="_blank" rel="noopener">Zum Repository</a>
+              <a class="btn btn-secondary" href="https://raw.githubusercontent.com/Anigx/spt-server-docker/main/compose.yaml" target="_blank" rel="noopener">compose.yaml</a>
+            </div>
+          </article>
+          <article class="download-card">
+            <div class="download-icon">🎮</div>
+            <h3>SPT 4.1.7 Release (Launcher &amp; Patch)</h3>
+            <p>Der offizielle SPT-Build für <em>Escape from Tarkov</em> <code>0.16.9.40743</code> – enthält Launcher, BepInEx und Server.</p>
+            <code class="download-ref">SPT-4.1.7-40743-2ef1a5a.7z · 158 MB</code>
+            <div class="download-actions">
+              <a class="btn btn-secondary" href="https://github.com/SP-Tushonka/build/releases/tag/4.1.7" target="_blank" rel="noopener">Zum Release</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-alt" id="faq">
+      <div class="container narrow">
+        <div class="section-head">
+          <p class="eyebrow">FAQ</p>
+          <h2>Häufige Fragen</h2>
+        </div>
+        <details>
+          <summary>Wo werden meine Profile und Einstellungen gespeichert?</summary>
+          <p>Alles, was der Server schreibt, landet in <code>/opt/spt/user</code> – im Compose-Beispiel ist das das Named Volume
+          <code>spt_user</code>. Ein <code>docker compose down</code> löscht den Container, nicht aber das Volume. Nur
+          <code>docker compose down -v</code> entfernt auch deine Profile. Alternativ kannst du einen Host-Ordner einbinden, z.&nbsp;B.
+          <code>./data/user:/opt/spt/user</code>; der Ordner muss dann für UID <code>10001</code> beschreibbar sein.</p>
+        </details>
+        <details>
+          <summary>Wie ändere ich den Port?</summary>
+          <p>In der <code>compose.yaml</code> einfach die linke Seite des Port-Mappings ändern, zum Beispiel
+          <code>"7878:6969"</code>. Der Server selbst lauscht im Container weiterhin auf <code>6969</code>. Denk daran,
+          die Launcher-Server-URL anzupassen.</p>
+        </details>
+        <details>
+          <summary>Wie bekomme ich Mods in den Server?</summary>
+          <p>Server-Mods (eine Ordnerstruktur pro Mod, wie in <code>SPT_Runtime/user/mods/</code>) in den Ordner <code>mods/</code>
+          des Repositories legen und mit <code>docker compose build</code> neu bauen. Bei einem frischen Volume werden sie automatisch
+          übernommen. Bei einem bestehenden Volume kopierst du sie mit
+          <code>docker cp ./mods/. spt-server:/opt/spt/user/mods/</code> hinein und startest den Container neu. Client-seitige
+          Mods müssen natürlich zusätzlich in den Spiel-Ordner.</p>
+        </details>
+        <details>
+          <summary>Kann ich meinen bestehenden Windows-SPT-Ordner weiterverwenden?</summary>
+          <p>Ja. Kopiere den Inhalt deines bisherigen <code>SPT_Runtime/user</code>-Ordners (mindestens <code>profiles</code>,
+          <code>certs</code>, <code>credentials</code>, <code>mods</code>) in das Volume bzw. den eingebundenen Ordner. Achte darauf,
+          dass die Mods mit der SPT-Version <code>4.1.7</code> kompatibel sind.</p>
+        </details>
+        <details>
+          <summary>Wie aktualisiere ich das Image?</summary>
+          <p><code>docker compose pull &amp;&amp; docker compose up -d</code>. Das <code>user</code>-Volume bleibt dabei erhalten.
+          Für einen neuen SPT-Stand reicht ein neuer Tag <code>vX.Y.Z</code> im Repository – der Workflow baut und pusht das Image automatisch.
+          Die SPT-Version selbst wird im <code>Dockerfile</code> über die Argumente <code>SPT_VERSION</code>, <code>SPT_BUILD</code> und
+          <code>SPT_SHA256</code> gepflegt.</p>
+        </details>
+        <details>
+          <summary>Warum lädt der Container das SPT-Release selbst herunter?</summary>
+          <p>Weil SPT eigene Inhalte und Daten enthält, die nicht in dieses Repository gehören. Der Build lädt deshalb das offizielle
+          Release direkt von GitHub, prüft die Checksumme und extrahiert nur <code>SPT_Runtime</code>. So bleibt das Repository klein
+          und immer reproduzierbar.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="28" height="28"><path d="M32 8 54 19v20c0 11-9.4 17.3-22 20-12.6-2.7-22-9-22-20V19z" fill="none" stroke="currentColor" stroke-width="4"/><path d="M21 33h22M32 22v22" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+        </span>
+        <span>SPT Server Docker</span>
+      </div>
+      <p class="footer-disclaimer">
+        Inoffizielles Community-Projekt. Nicht mit Battlestate Games, dem SPT-Team oder der <em>Escape from Tarkov</em>-Marke verbunden.
+        SPT ist kostenfrei und für die nicht-kommerzielle Nutzung mit einer legal erworbenen Kopie von <em>Escape from Tarkov</em> gedacht.
+      </p>
+      <div class="footer-links">
+        <a href="https://github.com/Anigx/spt-server-docker" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/Anigx/spt-server-docker/pkgs/container/spt-server-docker" target="_blank" rel="noopener">Container Registry</a>
+        <a href="https://github.com/SP-Tushonka/build/releases/tag/4.1.7" target="_blank" rel="noopener">SPT Release</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

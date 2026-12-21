@@ -1,0 +1,10 @@
+.git
+.gitignore
+.github
+site
+data
+user
+README.md
+LICENSE
+*.7z
+*.log

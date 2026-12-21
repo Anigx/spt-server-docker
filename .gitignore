@@ -1,0 +1,12 @@
+# Local SPT user data (profiles, certs, credentials, logs)
+/data/
+/user/
+
+# Server mods are not committed - drop them into mods/ locally and rebuild.
+mods/*
+!mods/README.md
+
+# Misc
+*.7z
+*.log
+.env
